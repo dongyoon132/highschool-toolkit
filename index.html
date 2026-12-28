@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<!-- ClassMate Toolkit | Created by 10802김동윤 (2026) | https://github.com/dongyoon132/highschool-toolkit -->
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="author" content="10802김동윤">
+  <meta name="description" content="고등학생을 위한 올인원 학습·생기부 도우미 — 5·9등급제 내신 계산기, D-Day 플래너, NEIS 바이트 계산기 &amp; 활동 기록장, 순공 타이머. Created by 10802김동윤">
+  <meta name="theme-color" content="#0b1220">
+  <meta property="og:title" content="ClassMate Toolkit — 고등학생 올인원 학습·생기부 도우미 by 10802김동윤">
+  <meta property="og:description" content="내신 계산기 · D-Day 플래너 · 생기부 NEIS 바이트 계산기 · 순공 타이머. 모든 기록은 내 브라우저에만 저장됩니다.">
+  <title>ClassMate Toolkit — 고등학생 올인원 학습·생기부 도우미 by 10802김동윤</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('cmt.v1.theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9.5 12 4l9 5.5-9 5.5-9-5.5Z"></path>
+            <path d="M7 12.5V17c1.4 1.3 3.1 2 5 2s3.6-.7 5-2v-4.5"></path>
+            <path d="M21 9.5V15"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">ClassMate Toolkit</span>
+          <span class="brand-sub">고등학생 올인원 학습·생기부 도우미</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <a class="creator-badge" href="https://github.com/dongyoon132" target="_blank" rel="noopener noreferrer">Created by <strong>10802김동윤</strong></a>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="다크/라이트 테마 전환" title="다크/라이트 모드 전환">
+          <span id="themeIcon" aria-hidden="true">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="도구 선택">
+    <button class="tab active" type="button" role="tab" id="tab-grades" aria-controls="panel-grades" aria-selected="true" data-tab="grades">
+      <span class="tab-ico" aria-hidden="true">📊</span><span>내신 계산기</span>
+    </button>
+    <button class="tab" type="button" role="tab" id="tab-tasks" aria-controls="panel-tasks" aria-selected="false" tabindex="-1" data-tab="tasks">
+      <span class="tab-ico" aria-hidden="true">📅</span><span>D-Day 플래너</span>
+    </button>
+    <button class="tab" type="button" role="tab" id="tab-record" aria-controls="panel-record" aria-selected="false" tabindex="-1" data-tab="record">
+      <span class="tab-ico" aria-hidden="true">📝</span><span>생기부 기록장</span>
+    </button>
+    <button class="tab" type="button" role="tab" id="tab-timer" aria-controls="panel-timer" aria-selected="false" tabindex="-1" data-tab="timer">
+      <span class="tab-ico" aria-hidden="true">⏱️</span><span>순공 타이머</span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <!-- ============================== 1. 내신 계산기 ============================== -->
+    <section class="panel active" id="panel-grades" role="tabpanel" aria-labelledby="tab-grades">
+      <div class="panel-head">
+        <h1>내신 계산기</h1>
+        <p class="desc">과목별 단위수와 등급을 넣으면 <strong>단위수 가중 평균 등급</strong>과 등급 분포, 등급 컷 등수를 바로 계산해 드립니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>등급제 선택</h2>
+          <span class="hint" id="systemHint"></span>
+        </div>
+        <div class="segmented" role="group" aria-label="등급제 선택">
+          <button type="button" class="seg-btn active" id="sys5" data-system="5" aria-pressed="true">
+            <strong>5등급제</strong><small>2025년~ 고1 적용</small>
+          </button>
+          <button type="button" class="seg-btn" id="sys9" data-system="9" aria-pressed="false">
+            <strong>9등급제</strong><small>기존 체계</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 id="subjectFormTitle">과목 추가</h2>
+          <form id="subjectForm" autocomplete="off">
+            <div class="form-grid">
+              <label class="field span-2">
+                <span>과목명</span>
+                <input type="text" id="subjectName" name="subjectName" placeholder="예: 공통수학1" maxlength="30" required>
+              </label>
+              <label class="field">
+                <span>학기</span>
+                <select id="subjectSemester" name="subjectSemester">
+                  <option value="1">1학기</option>
+                  <option value="2">2학기</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>단위수</span>
+                <input type="number" id="subjectCredits" name="subjectCredits" min="0.5" max="20" step="0.5" value="3" inputmode="decimal" required>
+              </label>
+              <label class="field">
+                <span>등급</span>
+                <select id="subjectGrade" name="subjectGrade"></select>
+              </label>
+              <label class="field">
+                <span>원점수 <em>(선택)</em></span>
+                <input type="number" id="subjectRaw" name="subjectRaw" min="0" max="100" step="0.1" placeholder="예: 86" inputmode="decimal">
+              </label>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn primary" id="subjectSubmit">과목 추가</button>
+              <button type="button" class="btn ghost" id="subjectCancel" hidden>취소</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>내신 요약</h2>
+          <div class="stat-tiles">
+            <div class="stat-tile accent">
+              <span>단위수 가중 평균 등급</span>
+              <strong id="weightedAvg">–</strong>
+            </div>
+            <div class="stat-tile">
+              <span>총 단위수</span>
+              <strong id="totalCredits">0</strong>
+            </div>
+            <div class="stat-tile">
+              <span>과목 수</span>
+              <strong id="subjectCount">0</strong>
+            </div>
+          </div>
+          <h3 class="sub-title">등급 분포 <small>(과목 수 기준)</small></h3>
+          <div id="gradeChart" class="bar-chart" role="img" aria-label="등급별 과목 수 분포 막대 그래프"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>과목 목록</h2>
+          <div class="btn-row tight">
+            <button type="button" class="btn ghost small" id="loadSampleGrades">예시 과목 불러오기</button>
+            <button type="button" class="btn ghost small" id="clearGrades">전체 비우기</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="subjectTableWrap">
+          <table class="data-table" id="subjectTable">
+            <thead>
+              <tr>
+                <th scope="col">과목명</th>
+                <th scope="col">학기</th>
+                <th scope="col" class="num">단위수</th>
+                <th scope="col">등급</th>
+                <th scope="col" class="num">원점수</th>
+                <th scope="col" class="actions-col">관리</th>
+              </tr>
+            </thead>
+            <tbody id="subjectTbody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="subjectEmpty">아직 등록한 과목이 없습니다. 과목을 추가하거나 <strong>예시 과목 불러오기</strong>로 먼저 체험해 보세요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>목표 등급 컷 등수 시뮬레이터</h2>
+        </div>
+        <div class="sim-controls">
+          <label class="field">
+            <span>과목 총 인원수</span>
+            <input type="number" id="studentCount" min="1" max="2000" step="1" value="280" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>내 예상 등수 <em>(선택)</em></span>
+            <input type="number" id="rankEstimate" min="1" max="2000" step="1" placeholder="예: 42" inputmode="numeric">
+          </label>
+          <div class="rank-result" id="rankResult" aria-live="polite"></div>
+        </div>
+        <div id="cutoffGrid" class="cutoff-grid" aria-live="polite"></div>
+        <p class="hint">누적 비율은 교육부 고시 등급 비율(5등급제 10·34·66·90·100% / 9등급제 4·11·23·40·60·77·89·96·100%)을 기준으로 한 <strong>근사치</strong>입니다. 실제 학교의 동점자·동석차 처리에 따라 달라질 수 있습니다.</p>
+      </div>
+    </section>
+
+    <!-- ============================== 2. D-Day 플래너 ============================== -->
+    <section class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
+      <div class="panel-head">
+        <h1>D-Day 플래너</h1>
+        <p class="desc">수행평가·시험·과제·대회 마감일을 한곳에 모아 두면 <strong>가까운 마감부터</strong> 자동으로 정리해 드립니다.</p>
+      </div>
+
+      <div class="card" id="taskFormCard">
+        <h2 id="taskFormTitle">일정 추가</h2>
+        <form id="taskForm" autocomplete="off">
+          <div class="form-grid form-grid-3">
+            <label class="field span-2">
+              <span>제목</span>
+              <input type="text" id="taskTitle" name="taskTitle" placeholder="예: 수학 수행평가 보고서 제출" maxlength="60" required>
+            </label>
+            <label class="field">
+              <span>과목</span>
+              <input type="text" id="taskSubject" name="taskSubject" placeholder="예: 수학" maxlength="20">
+            </label>
+            <label class="field">
+              <span>마감일</span>
+              <input type="date" id="taskDue" name="taskDue" required>
+            </label>
+            <label class="field">
+              <span>유형</span>
+              <select id="taskType" name="taskType">
+                <option value="perform">수행평가</option>
+                <option value="exam">시험</option>
+                <option value="task">과제</option>
+                <option value="etc">기타</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>중요도</span>
+              <select id="taskPriority" name="taskPriority">
+                <option value="high">상</option>
+                <option value="mid" selected>중</option>
+                <option value="low">하</option>
+              </select>
+            </label>
+            <label class="field span-3">
+              <span>메모 <em>(선택)</em></span>
+              <input type="text" id="taskMemo" name="taskMemo" placeholder="예: 단원별 문제 풀이 + 오답 정리" maxlength="120">
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn primary" id="taskSubmit">일정 추가</button>
+            <button type="button" class="btn ghost" id="taskCancel" hidden>취소</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="progress-head">
+          <span>전체 완료율</span>
+          <strong id="taskProgressText">0 / 0 완료 · 0%</strong>
+        </div>
+        <div class="progress"><div class="progress-fill" id="taskProgressBar" style="width:0%"></div></div>
+
+        <div class="task-toolbar">
+          <div class="segmented small" role="group" aria-label="완료 상태 필터">
+            <button type="button" class="seg-btn active" data-status="all" aria-pressed="true">전체</button>
+            <button type="button" class="seg-btn" data-status="open" aria-pressed="false">진행 중</button>
+            <button type="button" class="seg-btn" data-status="done" aria-pressed="false">완료</button>
+          </div>
+          <label class="inline-select">
+            <span class="sr-only">유형 필터</span>
+            <select id="taskTypeFilter">
+              <option value="all">전체 유형</option>
+              <option value="perform">수행평가</option>
+              <option value="exam">시험</option>
+              <option value="task">과제</option>
+              <option value="etc">기타</option>
+            </select>
+          </label>
+          <div class="btn-row tight push-right">
+            <button type="button" class="btn ghost small" id="loadSampleTasks">예시 일정 불러오기</button>
+            <button type="button" class="btn ghost small" id="clearTasks">전체 삭제</button>
+          </div>
+        </div>
+
+        <div id="taskList" class="task-list"></div>
+        <p class="empty" id="taskEmpty">등록된 일정이 없습니다. 일정을 추가하거나 <strong>예시 일정 불러오기</strong>로 먼저 체험해 보세요.</p>
+      </div>
+    </section>
+
+    <!-- ============================== 3. 생기부 기록장 ============================== -->
+    <section class="panel" id="panel-record" role="tabpanel" aria-labelledby="tab-record" hidden>
+      <div class="panel-head">
+        <h1>생기부 NEIS 바이트 계산기 &amp; 활동 기록장</h1>
+        <p class="desc">NEIS 기준(한글 3B · 영문/숫자/공백 1B · 줄바꿈 2B)으로 글자 수를 실시간으로 세고, 활동 내용을 카드로 저장해 두세요.</p>
+      </div>
+
+      <div class="grid-2 record-grid">
+        <div class="card">
+          <h2>항목별 글자 수 한도</h2>
+          <div class="chip-row" id="presetChips" role="group" aria-label="NEIS 항목 선택"></div>
+          <div class="inline-field" id="customLimitRow" hidden>
+            <label class="field">
+              <span>직접 입력한 한도 (바이트)</span>
+              <input type="number" id="customLimit" min="30" max="10000" step="10" value="1500" inputmode="numeric">
+            </label>
+          </div>
+
+          <div class="meter-block">
+            <div class="meter-head">
+              <span id="meterLabel">자율활동 · 1,500 B 한도</span>
+              <strong id="meterCount">0 / 1,500 B</strong>
+            </div>
+            <div class="progress meter"><div class="progress-fill ok" id="byteMeterFill" style="width:0%"></div></div>
+            <div class="meter-stats">
+              <span>남은 바이트 <strong id="bytesRemaining">1,500 B 남음</strong></span>
+              <span>글자 수(공백 포함) <strong id="charCount">0자</strong></span>
+              <span>공백 제외 <strong id="charNoSpace">0자</strong></span>
+            </div>
+          </div>
+
+          <label class="field" for="recordEditor">
+            <span>활동 내용 작성</span>
+            <textarea id="recordEditor" rows="9" placeholder="활동 내용을 입력하면 NEIS 바이트가 실시간으로 계산됩니다. 예) 탐구 활동에서 모둠원과 역할을 나누어 자료를 조사하고 발표함."></textarea>
+          </label>
+
+          <div class="editor-toolbar">
+            <div class="btn-row tight">
+              <button type="button" class="btn ghost small" id="copyRecordBtn">내용 복사</button>
+              <button type="button" class="btn ghost small" id="checkStyleBtn">문체·맞춤법 팁 체크</button>
+            </div>
+            <label class="inline-select">
+              <span>줄바꿈</span>
+              <select id="newlineMode">
+                <option value="2">2B (CRLF · NEIS 표준)</option>
+                <option value="1">1B (LF)</option>
+              </select>
+            </label>
+          </div>
+
+          <ul id="styleTips" class="tips-list" aria-live="polite"></ul>
+          <p class="hint">바이트 규칙: 한글·한자·전각 문장부호 등 비ASCII 문자 3B(이모지는 코드포인트당 3B) · 영문·숫자·반각 공백·ASCII 기호 1B · 줄바꿈 2B(CRLF 기준).</p>
+        </div>
+
+        <div class="card">
+          <h2>활동 카드 저장</h2>
+          <form id="recordForm" autocomplete="off">
+            <div class="form-grid">
+              <label class="field">
+                <span>날짜</span>
+                <input type="date" id="recordDate" required>
+              </label>
+              <label class="field">
+                <span>구분</span>
+                <select id="recordCategory">
+                  <option value="자율활동">자율활동</option>
+                  <option value="동아리활동">동아리활동</option>
+                  <option value="진로활동">진로활동</option>
+                  <option value="과목별 세특">과목별 세특</option>
+                  <option value="행동특성 및 종합의견">행동특성 및 종합의견</option>
+                  <option value="기타">기타</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>과목·분야 <em>(선택)</em></span>
+                <input type="text" id="recordSubject" placeholder="예: 정보 / 코딩 동아리" maxlength="30">
+              </label>
+              <label class="field">
+                <span>제목</span>
+                <input type="text" id="recordTitle" placeholder="예: 모둠 탐구 발표" maxlength="50" required>
+              </label>
+            </div>
+            <p class="hint">왼쪽 편집기에 쓴 내용과 현재 바이트가 함께 저장됩니다.</p>
+            <div class="btn-row">
+              <button type="submit" class="btn primary" id="recordSubmit">활동 카드 저장</button>
+            </div>
+          </form>
+
+          <hr class="divider">
+
+          <div class="card-head">
+            <h2>저장된 활동 카드 <span class="count-badge" id="recordCount">0</span></h2>
+            <button type="button" class="btn ghost small" id="clearRecords">전체 삭제</button>
+          </div>
+          <div id="recordList" class="record-list"></div>
+          <p class="empty" id="recordEmpty">저장한 활동 카드가 없습니다. 활동 내용을 쓰고 제목을 붙여 카드로 저장해 보세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 4. 순공 타이머 ============================== -->
+    <section class="panel" id="panel-timer" role="tabpanel" aria-labelledby="tab-timer" hidden>
+      <div class="panel-head">
+        <h1>순공 타이머</h1>
+        <p class="desc">뽀모도로 집중·휴식 사이클로 순수 공부 시간만 기록합니다. 오늘과 이번 주의 요일별·과목별 순공을 한눈에 확인하세요.</p>
+      </div>
+
+      <div class="grid-2 timer-grid">
+        <div class="card timer-card">
+          <div class="chip-row center" id="timerPresets" role="group" aria-label="타이머 프리셋"></div>
+          <div class="inline-field center" id="customTimerRow" hidden>
+            <label class="field">
+              <span>집중 (분)</span>
+              <input type="number" id="customFocus" min="1" max="180" step="1" value="30" inputmode="numeric">
+            </label>
+            <label class="field">
+              <span>휴식 (분)</span>
+              <input type="number" id="customBreak" min="1" max="60" step="1" value="10" inputmode="numeric">
+            </label>
+            <button type="button" class="btn ghost small" id="applyCustomTimer">적용</button>
+          </div>
+
+          <div class="timer-stage" id="timerStage">
+            <svg class="timer-ring" viewBox="0 0 260 260" aria-hidden="true">
+              <circle class="ring-bg" cx="130" cy="130" r="118"></circle>
+              <circle class="ring-fg" id="ringFg" cx="130" cy="130" r="118"></circle>
+            </svg>
+            <div class="timer-readout">
+              <span class="phase-label" id="phaseLabel">집중 시간</span>
+              <strong class="timer-time" id="timerDisplay" aria-live="off">25:00</strong>
+              <span class="timer-sub" id="timerSub">25분 집중 · 5분 휴식</span>
+            </div>
+          </div>
+
+          <div class="subject-row">
+            <span class="field-label">과목</span>
+            <div class="chip-row center" id="subjectChips" role="group" aria-label="과목 선택"></div>
+            <input type="text" id="customSubject" placeholder="과목 직접 입력 (예: 물리학)" maxlength="20" hidden>
+          </div>
+
+          <div class="timer-actions">
+            <button type="button" class="btn primary large" id="timerToggle">시작</button>
+            <button type="button" class="btn ghost" id="timerReset">초기화</button>
+            <button type="button" class="btn ghost" id="timerFinish">지금 마치고 저장</button>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" id="soundToggle" checked>
+            <span>세션 종료 알림음 (Web Audio)</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>순공 기록</h2>
+          <div class="stat-tiles">
+            <div class="stat-tile accent">
+              <span>오늘 총 순공</span>
+              <strong id="todayTotal">0분</strong>
+            </div>
+            <div class="stat-tile">
+              <span>이번 주 총 순공</span>
+              <strong id="weekTotal">0분</strong>
+            </div>
+            <div class="stat-tile">
+              <span>총 세션</span>
+              <strong id="sessionCount">0회</strong>
+            </div>
+          </div>
+
+          <h3 class="sub-title">이번 주 요일별 순공</h3>
+          <div id="weekChart" class="bar-chart week-chart" role="img" aria-label="이번 주 요일별 순공 시간 막대 그래프"></div>
+
+          <h3 class="sub-title">이번 주 과목별 순공</h3>
+          <div id="subjectChart" class="subject-chart"></div>
+          <p class="empty small" id="subjectChartEmpty">이번 주 기록이 없습니다. 타이머를 시작해 첫 순공을 기록해 보세요.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>세션 기록</h2>
+          <span class="hint">최근 기록부터 표시</span>
+        </div>
+        <div id="sessionList" class="session-list"></div>
+        <p class="empty" id="sessionEmpty">아직 저장된 순공 세션이 없습니다. 타이머를 시작해 오늘의 첫 순공을 기록해 보세요!</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span>© 2026 <strong>10802김동윤</strong> · ClassMate Toolkit</span>
+        <a href="https://github.com/dongyoon132/highschool-toolkit" target="_blank" rel="noopener noreferrer">GitHub 저장소</a>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn ghost small" id="openBackupBtn">데이터 백업·복원</button>
+      </div>
+    </div>
+    <p class="footer-note">모든 기록은 서버가 아닌 이 브라우저(localStorage)에만 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우기 전에는 꼭 백업해 두세요.</p>
+  </footer>
+
+  <!-- 데이터 백업/복원 모달 -->
+  <div class="modal-overlay" id="backupModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+      <div class="modal-head">
+        <h2 id="backupTitle">데이터 백업·복원</h2>
+        <button type="button" class="icon-btn" id="closeBackupBtn" aria-label="닫기">✕</button>
+      </div>
+      <p class="modal-desc">이 앱의 모든 기록은 이 브라우저(localStorage)에만 저장됩니다. JSON 파일로 내보내 다른 기기나 브라우저로 옮길 수 있어요.</p>
+      <ul class="backup-summary" id="backupSummary"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="exportBtn">JSON 내보내기</button>
+        <button type="button" class="btn ghost" id="importBtn">JSON 불러오기</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <button type="button" class="btn danger" id="resetAllBtn">전체 초기화</button>
+      </div>
+      <p class="hint" id="storageUsage"></p>
+    </div>
+  </div>
+
+  <!-- 확인 모달 -->
+  <div class="modal-overlay" id="confirmModal" hidden>
+    <div class="modal modal-small" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <h2 id="confirmTitle">확인</h2>
+      <p id="confirmMessage" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="confirmCancel">취소</button>
+        <button type="button" class="btn primary" id="confirmOk">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
