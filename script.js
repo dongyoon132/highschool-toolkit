@@ -1915,6 +1915,77 @@
   }
 
   /* ============================================================
+   *  운영 종료 안내 (2027-01-10 23:59:59 KST까지 운영)
+   *  - 첫 접속 시 안내 모달, 상단 슬림 배너, 기간 종료 후 자동 종료 화면
+   * ============================================================ */
+  var SUNSET_AT = new Date('2027-01-11T00:00:00+09:00').getTime();
+  var NOTICE_DISMISSED_KEY = 'classmateToolkit.noticeDismissed.20270110';
+
+  function isSunsetExpired(now) {
+    return (typeof now === 'number' ? now : Date.now()) >= SUNSET_AT;
+  }
+
+  function isNoticeDismissed() {
+    try { return localStorage.getItem(NOTICE_DISMISSED_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function markNoticeDismissed() {
+    try { localStorage.setItem(NOTICE_DISMISSED_KEY, '1'); } catch (e) {}
+  }
+
+  function openSunsetModal() {
+    var modal = $('#sunsetModal');
+    if (!modal) return;
+    modal.hidden = false;
+    var ok = $('#sunsetOkBtn');
+    if (ok) setTimeout(function () { ok.focus(); }, 0);
+  }
+
+  function closeSunsetModal(markDismissed) {
+    var modal = $('#sunsetModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    if (markDismissed !== false) markNoticeDismissed();
+  }
+
+  function applySunsetState() {
+    var endScreen = $('#sunsetEndScreen');
+    if (isSunsetExpired()) {
+      document.body.classList.add('is-sunset-closed');
+      var bannerEl = $('#sunsetBanner');
+      if (bannerEl) bannerEl.hidden = true;
+      var modalEl = $('#sunsetModal');
+      if (modalEl) modalEl.hidden = true;
+      if (endScreen) endScreen.hidden = false;
+      document.title = '운영 종료 — ClassMate Toolkit by 10802김동윤';
+      return true;
+    }
+    if (endScreen) endScreen.hidden = true;
+    if (!isNoticeDismissed()) openSunsetModal();
+    return false;
+  }
+
+  function bindSunsetNotice() {
+    var moreBtn = $('#sunsetMoreBtn');
+    if (moreBtn) moreBtn.addEventListener('click', openSunsetModal);
+
+    var modal = $('#sunsetModal');
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeSunsetModal(true);
+      });
+    }
+    var okBtn = $('#sunsetOkBtn');
+    if (okBtn) okBtn.addEventListener('click', function () { closeSunsetModal(true); });
+    var closeBtn = $('#sunsetCloseBtn');
+    if (closeBtn) closeBtn.addEventListener('click', function () { closeSunsetModal(true); });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSunsetModal(true);
+    });
+  }
+
+  /* ============================================================
    *  공통 초기화
    * ============================================================ */
   function syncAllFromState() {
@@ -1981,12 +2052,15 @@
     bindRecord();
     bindTimer();
     bindBackup();
+    bindSunsetNotice();
 
     syncAllFromState();
 
     var initialTab = (location.hash || '').replace('#', '');
     if (['grades', 'tasks', 'record', 'timer'].indexOf(initialTab) === -1) initialTab = 'grades';
     activateTab(initialTab, false);
+
+    applySunsetState();
 
     console.info('ClassMate Toolkit · Created by 10802김동윤');
   }
